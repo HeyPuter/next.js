@@ -16,21 +16,38 @@ export const AIExample = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false)
 
   const sendChat = async () => {
-    if (!input.trim()) return
-    setIsLoading(true)
-    setStatus('Sending to Puter AI...')
-    try {
-      const response = await puter.ai.chat(input)
-      const text = extractText(response)
-      setHistory(prev => [...prev, { user: input.trim(), ai: text }])
-      setInput('')
-      setStatus('Reply received')
-    } catch (error) {
-      setStatus(`Error: ${getErrorMessage(error)}`)
-    } finally {
-      setIsLoading(false)
-    }
+  if (!input.trim()) return
+
+  setIsLoading(true)
+  setStatus('Sending to Puter AI...')
+
+  try {
+    const response = await puter.ai.chat(input.trim(), {
+      model: 'openai/gpt-5.4-nano'
+    })
+
+    console.log('Puter response:', response)
+
+    const text = extractText(response)
+
+    setHistory(prev => [
+      ...prev,
+      {
+        user: input.trim(),
+        ai: text
+      }
+    ])
+
+    setInput('')
+    setStatus('Reply received')
+
+  } catch (error) {
+    console.error('Puter AI error:', error)
+    setStatus(`Error: ${getErrorMessage(error)}`)
+  } finally {
+    setIsLoading(false)
   }
+}
 
   return (
     <section className="card stack">
